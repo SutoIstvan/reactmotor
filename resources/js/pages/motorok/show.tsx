@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, usePage } from '@inertiajs/react';
 import {
     ChevronLeft,
     ChevronRight,
@@ -19,13 +19,19 @@ import {
     FileText,
     Star,
     Info,
+    Share2,
+    Copy,
+    MessageCircle,
 } from 'lucide-react';
 import { Fancybox } from '@fancyapps/ui';
 import '@fancyapps/ui/dist/fancybox/fancybox.css';
+import { toast } from 'sonner';
 import { Navbar } from '@/components/navbar/navbar';
 import { Footer } from '@/components/footer/footer';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { isMotorFresh } from '@/components/catalog/catalog-motor-card';
+import { useClipboard } from '@/hooks/use-clipboard';
 import { cn } from '@/lib/utils';
 import type { MotorData } from '@/components/catalog/catalog-motor-card';
 import { formatHuf, formatImageUrl } from '@/components/catalog/catalog-motor-card';
@@ -33,13 +39,15 @@ import { formatHuf, formatImageUrl } from '@/components/catalog/catalog-motor-ca
 interface MotorShowProps {
     motor: MotorData & {
         video?: string | null;
-        created_at?: string;
     };
     relatedMotors?: MotorData[];
 }
 
 export default function MotorShow({ motor, relatedMotors = [] }: MotorShowProps) {
     const [activeImageIndex, setActiveImageIndex] = useState(0);
+    const [pageUrl, setPageUrl] = useState('');
+    const [, copyToClipboard] = useClipboard();
+    const { url: currentPagePath } = usePage();
 
     // Build full image list
     const allImages = useMemo(() => {
@@ -61,6 +69,7 @@ export default function MotorShow({ motor, relatedMotors = [] }: MotorShowProps)
     }, [motor]);
 
     const isTop = motor.top === '1' || motor.top === true;
+    const isFresh = isMotorFresh(motor);
     const hasDiscount = Boolean(
         motor.discount_price && motor.discount_price > 0 && motor.discount_price < motor.price,
     );
@@ -80,6 +89,10 @@ export default function MotorShow({ motor, relatedMotors = [] }: MotorShowProps)
         };
     }, []);
 
+    useEffect(() => {
+        setPageUrl(window.location.href);
+    }, [currentPagePath]);
+
     const openFancybox = (index: number) => {
         Fancybox.show(
             allImages.map((src, i) => ({
@@ -98,6 +111,37 @@ export default function MotorShow({ motor, relatedMotors = [] }: MotorShowProps)
         setActiveImageIndex((prev) => (prev + 1) % allImages.length);
     const prevImage = () =>
         setActiveImageIndex((prev) => (prev - 1 + allImages.length) % allImages.length);
+
+    const copyPageLink = async () => {
+        const copied = await copyToClipboard(window.location.href);
+
+        if (copied) {
+            toast.success('A hivatkozás a vágólapra másolva.');
+        } else {
+            toast.error('A hivatkozást nem sikerült másolni.');
+        }
+    };
+
+    const sharePage = async () => {
+        if (!navigator.share) {
+            await copyPageLink();
+            return;
+        }
+
+        try {
+            await navigator.share({
+                title: motor.name,
+                text: motor.name,
+                url: window.location.href,
+            });
+        } catch (error) {
+            if (error instanceof DOMException && error.name === 'AbortError') {
+                return;
+            }
+
+            toast.error('A megosztás nem sikerült.');
+        }
+    };
 
     return (
         <>
@@ -170,27 +214,20 @@ export default function MotorShow({ motor, relatedMotors = [] }: MotorShowProps)
                                 {/* Badges */}
                                 <div className="absolute inset-x-3 top-3 flex items-center justify-between pointer-events-none z-10">
                                     <div className="flex gap-2">
-                                        {isTop && (
-                                            <Badge className="bg-teal/90 text-white border-teal/40 backdrop-blur-md shadow-sm">
-                                                <Star className="h-3 w-3 mr-1" />
-                                                Kiemelt
-                                            </Badge>
-                                        )}
-                                        {motor.condition && (
-                                            <Badge
-                                                variant="secondary"
-                                                className="bg-black/60 text-white border-white/20 backdrop-blur-md"
-                                            >
-                                                {motor.condition}
-                                            </Badge>
-                                        )}
-                                    </div>
                                     <Badge
                                         variant="secondary"
                                         className="bg-black/60 text-white border-white/20 backdrop-blur-md"
                                     >
                                         {motor.year}
                                     </Badge>
+                                    </div>
+
+                                    {isFresh && (
+                                        <Badge className="bg-teal/90 text-white border-teal/40 backdrop-blur-md shadow-sm">
+                                            <Star className="h-3 w-3 mr-1" />
+                                            Friss
+                                        </Badge>
+                                    )}
                                 </div>
 
                                 {/* Zoom button */}
@@ -418,6 +455,62 @@ export default function MotorShow({ motor, relatedMotors = [] }: MotorShowProps)
                                     <Mail className="h-4 w-4" />
                                     Érdeklődöm e-mailben
                                 </a>
+                            </div>
+
+                            <div className="flex flex-col gap-2">
+                                <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                                    <Share2 className="h-4 w-4 text-teal" />
+                                    Megosztás
+                                </h2>
+                                <div className="flex flex-wrap justify-end gap-2">
+                                    {/* <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={sharePage}
+                                        aria-label="Megosztás"
+                                    >
+                                        <Share2 className="h-4 w-4" />
+                                        Megosztás
+                                    </Button> */}
+                                    <a
+                                        href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(pageUrl)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex h-8 items-center justify-center gap-2 rounded-md border border-input bg-background px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+                                        aria-label="Megosztás Facebookon"
+                                    >
+                                        <span className="font-bold text-base leading-none text-[#1877F2]">f</span>
+                                        Facebook
+                                    </a>
+                                    <a
+                                        href={`https://wa.me/?text=${encodeURIComponent(`${motor.name} ${pageUrl}`)}`}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex h-8 items-center justify-center gap-2 rounded-md border border-input bg-background px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+                                        aria-label="Megosztás WhatsAppon"
+                                    >
+                                        <MessageCircle className="h-4 w-4 text-[#25D366]" />
+                                        WhatsApp
+                                    </a>
+                                    <a
+                                        href={`viber://forward?text=${encodeURIComponent(`${motor.name} ${pageUrl}`)}`}
+                                        className="inline-flex h-8 items-center justify-center gap-2 rounded-md border border-input bg-background px-3 text-sm font-medium transition-colors hover:bg-accent hover:text-accent-foreground"
+                                        aria-label="Megosztás Viberen"
+                                    >
+                                        <Phone className="h-4 w-4 text-[#7360F2]" />
+                                        Viber
+                                    </a>
+                                    <Button
+                                        type="button"
+                                        variant="outline"
+                                        size="sm"
+                                        onClick={copyPageLink}
+                                    >
+                                        <Copy className="h-4 w-4 text-teal" />
+                                        Link másolása
+                                    </Button>
+                                </div>
                             </div>
 
                             {/* Trust badges */}

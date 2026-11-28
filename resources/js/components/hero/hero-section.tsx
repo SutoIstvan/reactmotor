@@ -8,7 +8,7 @@ import {
   useSpring,
   useTransform,
 } from 'framer-motion';
-import { ArrowRight, Play, Star } from 'lucide-react';
+import { ArrowRight, Bike, Play, ShieldCheck, Star } from 'lucide-react';
 import { Link } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { register } from '@/routes';
@@ -20,6 +20,7 @@ function FloatingStatCard({
   label,
   value,
   subtext,
+  icon: Icon,
   color,
   delay,
 }: {
@@ -27,6 +28,7 @@ function FloatingStatCard({
   label: string;
   value: string;
   subtext: string;
+  icon: typeof Bike;
   color: 'teal' | 'coral';
   delay: number;
 }) {
@@ -90,15 +92,22 @@ function FloatingStatCard({
           delay: position === 'top-left' ? 0 : 0.5,
         }}
       >
-        <div className="text-muted-foreground mb-1 text-xs font-medium tracking-wide uppercase">
-          {label}
+        <div className="flex items-center gap-3">
+          <div className="bg-teal/10 text-teal flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
+            <Icon className="h-5 w-5" />
+          </div>
+          <div>
+            <div className="text-muted-foreground mb-1 text-xs font-medium tracking-wide uppercase">
+              {label}
+            </div>
+            <div
+              className={`text-2xl font-bold ${colorClasses[color]} tracking-tight`}
+            >
+              {value}
+            </div>
+            <div className="text-muted-foreground text-xs">{subtext}</div>
+          </div>
         </div>
-        <div
-          className={`text-2xl font-bold ${colorClasses[color]} tracking-tight`}
-        >
-          {value}
-        </div>
-        <div className="text-muted-foreground text-xs">{subtext}</div>
       </motion.div>
     </motion.div>
   );
@@ -118,6 +127,7 @@ const heroSlides = [
 interface HeroSectionProps {
   content?: Record<string, string>;
   testimonials?: Testimonial[];
+  motorCount?: number;
 }
 
 const defaultHeroTestimonials: Testimonial[] = [
@@ -163,7 +173,7 @@ const avatarBgColors = [
   'bg-indigo-600 text-white',
 ];
 
-export function HeroSection({ content, testimonials }: HeroSectionProps = {}) {
+export function HeroSection({ content, testimonials, motorCount = 0 }: HeroSectionProps = {}) {
   const list =
     testimonials && testimonials.length > 0
       ? testimonials
@@ -429,18 +439,20 @@ export function HeroSection({ content, testimonials }: HeroSectionProps = {}) {
               {/* Magnetic Floating stat cards with parallax */}
               <FloatingStatCard
                 position="top-left"
-                label="Processing"
-                value="2.4M"
-                subtext="events/sec"
+                label="100% Megbízhatóság"
+                value=""
+                subtext="Hivatalos szervizháttér"
+                icon={ShieldCheck}
                 color="teal"
                 delay={1.5}
               />
 
               <FloatingStatCard
                 position="bottom-right"
-                label="Uptime"
-                value="99.99%"
-                subtext="guaranteed"
+                label={motorCount.toLocaleString('hu-HU') + " motor"}
+                value=""
+                subtext=" az üzletben"
+                icon={Bike}
                 color="coral"
                 delay={1.8}
               />

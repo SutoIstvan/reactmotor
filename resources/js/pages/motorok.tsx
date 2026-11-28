@@ -1114,12 +1114,16 @@ export default function Motorok({
                             {motors.last_page > 1 && (
                                 <div className="flex flex-wrap items-center justify-center gap-1.5 pt-8 border-t border-border/60">
                                     {motors.links.map((link, i) => {
+                                        const label = link.label
+                                            .replace(/Previous/gi, 'Előző')
+                                            .replace(/Next/gi, 'Következő');
+
                                         if (!link.url) {
                                             return (
                                                 <span
                                                     key={i}
-                                                    dangerouslySetInnerHTML={{ __html: link.label }}
-                                                    className="px-3.5 py-1.5 text-xs text-muted-foreground opacity-50 cursor-not-allowed select-none rounded-lg"
+                                                    dangerouslySetInnerHTML={{ __html: label }}
+                                                    className="px-4 py-2.5 text-base text-muted-foreground opacity-50 cursor-not-allowed select-none rounded-lg"
                                                 />
                                             );
                                         }
@@ -1130,8 +1134,8 @@ export default function Motorok({
                                                 href={link.url}
                                                 preserveScroll
                                                 preserveState
-                                                dangerouslySetInnerHTML={{ __html: link.label }}
-                                                className={`px-3.5 py-1.5 text-xs font-medium rounded-lg transition-colors ${link.active
+                                                dangerouslySetInnerHTML={{ __html: label }}
+                                                className={`px-4 py-2.5 text-base font-medium rounded-lg transition-colors ${link.active
                                                     ? 'bg-teal text-white font-semibold shadow-xs'
                                                     : 'bg-card border border-border/70 text-foreground hover:bg-muted'
                                                     }`}

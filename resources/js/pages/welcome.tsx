@@ -35,14 +35,21 @@ export default function Welcome({
             </Head>
             <main className="bg-background text-foreground relative min-h-screen overflow-x-hidden">
                 <Navbar />
-                <HeroSection content={pageContents?.hero} testimonials={testimonials} />
+                <HeroSection
+                    content={pageContents?.hero}
+                    testimonials={testimonials}
+                    motorCount={motors?.length ?? 0}
+                />
                 <MotorcycleFilterSection
                     content={pageContents?.filter}
                     brands={brands}
                     categories={categories}
                     motors={motors}
                 />
-                <RecommendedMotorcyclesSection content={pageContents?.recommended} />
+                <RecommendedMotorcyclesSection
+                    content={pageContents?.recommended}
+                    motors={motors}
+                />
                 <AboutSection content={pageContents?.about} />
                 <FeatureSection content={pageContents?.features} />
                 <TestimonialsSection content={pageContents?.testimonials} testimonials={testimonials} />

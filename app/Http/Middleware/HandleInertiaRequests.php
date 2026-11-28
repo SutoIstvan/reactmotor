@@ -2,6 +2,8 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\Brand;
+use App\Models\Category;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -40,6 +42,20 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'auth' => [
                 'user' => $request->user(),
+            ],
+            'footer' => fn () => [
+                'brands' => Brand::whereHas('motors', fn ($query) => $query->withoutTrashed())
+                    ->withCount(['motors' => fn ($query) => $query->withoutTrashed()])
+                    ->orderByDesc('motors_count')
+                    ->orderBy('name')
+                    ->limit(5)
+                    ->get(['id', 'name']),
+                'categories' => Category::whereHas('motors', fn ($query) => $query->withoutTrashed())
+                    ->withCount(['motors' => fn ($query) => $query->withoutTrashed()])
+                    ->orderByDesc('motors_count')
+                    ->orderBy('name')
+                    ->limit(5)
+                    ->get(['id', 'name']),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
         ];

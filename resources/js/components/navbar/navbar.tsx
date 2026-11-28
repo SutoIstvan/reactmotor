@@ -6,7 +6,6 @@ import { Menu, X } from 'lucide-react';
 import { Link, usePage } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { dashboard, login, register } from '@/routes';
 
 const navLinks = [
     { label: 'Címlap', href: '/' },
@@ -21,7 +20,6 @@ export function Navbar() {
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
     const page = usePage();
-    const auth = (page.props as { auth?: { user?: { name?: string } } })?.auth;
 
     useEffect(() => {
         const handleScroll = () => {
@@ -68,10 +66,10 @@ export function Navbar() {
                                         key={link.label}
                                         href={link.href}
                                         className={cn(
-                                            'text-sm font-medium transition-colors',
-                                            isActive
-                                                ? 'text-teal font-semibold'
-                                                : 'text-muted-foreground hover:text-foreground',
+                                            'text-md font-medium transition-colors',
+                                                isActive
+                                                    ? 'text-teal font-semibold'
+                                                    : 'text-foreground',
                                         )}
                                     >
                                         {link.label}
@@ -82,32 +80,16 @@ export function Navbar() {
 
                         {/* Desktop CTAs */}
                         <div className="hidden items-center gap-4 lg:flex">
-                            {auth?.user ? (
+
                                 <Button
                                     asChild
-                                    className="bg-foreground text-background hover:bg-foreground/90"
+                                    className="bg-neutral-700 text-white hover:bg-neutral-800"
                                 >
-                                    <Link href={dashboard()}>Dashboard</Link>
+                                    <Link href="/berles">
+                                        Motorok bérlés
+                                    </Link>
                                 </Button>
-                            ) : (
-                                <>
-                                    <Button
-                                        asChild
-                                        variant="ghost"
-                                        className="text-muted-foreground hover:text-foreground"
-                                    >
-                                        <Link href={login()}>Sign In</Link>
-                                    </Button>
-                                    <Button
-                                        asChild
-                                        className="bg-foreground text-background hover:bg-foreground/90"
-                                    >
-                                        <Link href={register()}>
-                                            Get Started
-                                        </Link>
-                                    </Button>
-                                </>
-                            )}
+
                         </div>
 
                         {/* Mobile Menu Button */}
@@ -155,8 +137,8 @@ export function Navbar() {
                                             className={cn(
                                                 'border-border border-b py-3 text-lg font-medium transition-colors',
                                                 isActive
-                                                    ? 'text-teal font-semibold'
-                                                    : 'text-foreground',
+                                                    ? 'text-neutral-900 font-semibold'
+                                                    : 'text-neutral-700',
                                             )}
                                         >
                                             {link.label}
@@ -165,34 +147,14 @@ export function Navbar() {
                                 })}
                             </nav>
                             <div className="mt-8 flex flex-col gap-4">
-                                {auth?.user ? (
-                                    <Button
-                                        asChild
-                                        className="bg-foreground text-background w-full justify-center"
-                                    >
-                                        <Link href={dashboard()}>
-                                            Dashboard
-                                        </Link>
-                                    </Button>
-                                ) : (
-                                    <>
-                                        <Button
-                                            asChild
-                                            variant="outline"
-                                            className="w-full justify-center bg-transparent"
-                                        >
-                                            <Link href={login()}>Sign In</Link>
-                                        </Button>
-                                        <Button
-                                            asChild
-                                            className="bg-foreground text-background w-full justify-center"
-                                        >
-                                            <Link href={register()}>
-                                                Get Started
-                                            </Link>
-                                        </Button>
-                                    </>
-                                )}
+                                <Button
+                                    asChild
+                                    className="bg-neutral-700 text-white w-full justify-center hover:bg-neutral-800"
+                                >
+                                    <Link href="/berles">
+                                        Оренда мотоцыклов
+                                    </Link>
+                                </Button>
                             </div>
                         </div>
                     </motion.div>

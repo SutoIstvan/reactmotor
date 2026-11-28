@@ -2,93 +2,19 @@
 
 import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { router } from '@inertiajs/react';
 import { Button } from '@/components/ui/button';
-import { MotorcycleSliderCard } from './motorcycle-slider-card';
-import type { Motorcycle } from './motorcycle-card';
-
-export interface RecommendedMotorcycleData extends Motorcycle {
-    images?: string[];
-}
-
-export const RECOMMENDED_MOTORCYCLES: RecommendedMotorcycleData[] = [
-    {
-        id: 'rec-1',
-        title: 'Yamaha MT-09 SP ABS',
-        brand: 'Yamaha',
-        category: 'Naked / Street',
-        powerHp: 119,
-        powerKw: 87.5,
-        engineCc: 890,
-        year: 2023,
-        mileageKm: 6400,
-        priceHuf: '4 490 000 Ft',
-        image: 'https://www.markamotor.hu/storage/motors/main_image_6a9fed312a2be.jpg',
-        images: ['https://www.markamotor.hu/storage/motors/main_image_6a9fed312a2be.jpg', 'https://www.markamotor.hu/storage/motors/590/image_6a9fed312b7b8.jpg', '/img/moto-2.png'],
-        badge: 'Kiemelt ajánlat',
-        badgeColor: 'teal',
-    },
-    {
-        id: 'rec-2',
-        title: 'Ducati Panigale V4 S',
-        brand: 'Ducati',
-        category: 'Sport / Supersport',
-        powerHp: 215,
-        powerKw: 158,
-        engineCc: 1103,
-        year: 2023,
-        mileageKm: 3200,
-        priceHuf: '8 890 000 Ft',
-        image: '/img/moto-4.png',
-        images: ['/img/moto-4.png', '/img/moto-1.png', '/img/moto-3.png'],
-        badge: 'Prémium állapot',
-        badgeColor: 'coral',
-    },
-    {
-        id: 'rec-3',
-        title: 'BMW R 1250 GS Adventure',
-        brand: 'BMW',
-        category: 'Touring / Adventure',
-        powerHp: 136,
-        powerKw: 100,
-        engineCc: 1254,
-        year: 2022,
-        mileageKm: 14800,
-        priceHuf: '7 190 000 Ft',
-        image: '/img/moto-3.png',
-        images: ['/img/moto-3.png', '/img/moto-2.png', '/img/moto-1.png'],
-        badge: 'Azonnal vihető',
-        badgeColor: 'teal',
-    },
-    {
-        id: 'rec-4',
-        title: 'HONDA VT 750 SHADOW IGAZOLHATÓ FUTÁSTELJESÍTMÉNY!',
-        brand: 'Honda',
-        category: 'Sport / Supersport',
-        powerHp: 95,
-        powerKw: 70,
-        engineCc: 649,
-        year: 2023,
-        mileageKm: 4100,
-        priceHuf: '3 690 000 Ft',
-        image: '/img/moto-2.png',
-        images: ['/img/moto-2.png', '/img/moto-3.png', '/img/moto-4.png'],
-        badge: 'Népszerű választás',
-        badgeColor: 'gold',
-    },
-];
+import {
+    CatalogMotorCard,
+    type MotorData,
+} from '@/components/catalog/catalog-motor-card';
 
 interface RecommendedMotorcyclesSectionProps {
     content?: Record<string, string>;
+    motors?: MotorData[];
 }
 
-export function RecommendedMotorcyclesSection({ content }: RecommendedMotorcyclesSectionProps = {}) {
-    const handleViewAll = () => {
-        const filterSection = document.getElementById('filter-section');
-        if (filterSection) {
-            filterSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-    };
-
+export function RecommendedMotorcyclesSection({ content, motors = [] }: RecommendedMotorcyclesSectionProps = {}) {
     return (
         <section id="recommended-section" className="relative z-20 pb-16 sm:pb-20 bg-background/50">
             {/* Ambient background glow accents */}
@@ -121,13 +47,14 @@ export function RecommendedMotorcyclesSection({ content }: RecommendedMotorcycle
                     </p>
                 </motion.div>
 
-                {/* 4 Clean Motorcycle Cards with Image Slider */}
+                {/* Catalog Motorcycle Cards */}
                 <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                    {RECOMMENDED_MOTORCYCLES.map((bike, index) => (
-                        <MotorcycleSliderCard
-                            key={bike.id}
-                            motorcycle={bike}
-                            delay={index * 0.1}
+                    {motors.slice(0, 4).map((motor, index) => (
+                        <CatalogMotorCard
+                            key={motor.id}
+                            motor={motor}
+                            priority={index < 4}
+                            layout="grid"
                         />
                     ))}
                 </div>
@@ -143,7 +70,7 @@ export function RecommendedMotorcyclesSection({ content }: RecommendedMotorcycle
                     <Button
                         type="button"
                         size="lg"
-                        onClick={handleViewAll}
+                        onClick={() => router.visit('/motorok')}
                         className="bg-foreground text-background hover:bg-foreground/90 group shadow-foreground/10 hover:shadow-foreground/15 cursor-pointer px-8 shadow-lg transition-all hover:shadow-xl"
                     >
                         <span>

@@ -41,6 +41,18 @@ Route::get('/', function () {
 Route::get('/motorok', [CatalogController::class, 'index'])->name('motorok');
 Route::get('/motorok/{id}', [CatalogController::class, 'show'])->name('motorok.show')->where('id', '[0-9]+');
 
+Route::get('/berles', function () {
+    $motors = Motor::withoutTrashed()
+        ->with(['brand:id,name', 'category:id,name', 'images'])
+        ->orderByDesc('top')
+        ->orderByDesc('id')
+        ->get();
+
+    return Inertia::render('about', [
+        'motors' => $motors,
+    ]);
+})->name('berles');
+
 Route::get('/bemutatkozas', function () {
     return Inertia::render('bemutatkozas', [
         'pageContents' => PageContent::allForPage('home'),
