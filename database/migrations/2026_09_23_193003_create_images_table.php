@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('images', function (Blueprint $table) {
             $table->id();
             $table->string('url');
-            $table->unsignedInteger('position')->default(0)->after('url');
+            $table->unsignedInteger('position')->default(0);
             $table->foreignId('motor_id')->constrained('motors')->onDelete('cascade');
             $table->timestamps();
         });
