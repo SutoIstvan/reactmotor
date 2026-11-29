@@ -97,6 +97,8 @@ export function CatalogMotorCard({ motor, onQuickView, layout = 'grid', priority
     const primaryImage = slideImages[0];
     const cardRef = useRef<HTMLDivElement>(null);
     const [activeImageIndex, setActiveImageIndex] = useState(0);
+    const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+    const suppressCardClickUntil = useRef(0);
 
     // Initial state: true if already cached or fallback
     const [isImageLoaded, setIsImageLoaded] = useState(() => {
@@ -195,6 +197,33 @@ export function CatalogMotorCard({ motor, onQuickView, layout = 'grid', priority
         setActiveImageIndex((prev) => (prev - 1 + slideImages.length) % slideImages.length);
     };
 
+    const handleTouchStart = (event: React.TouchEvent<HTMLDivElement>) => {
+        const touch = event.touches[0];
+        if (!touch) return;
+
+        touchStartRef.current = { x: touch.clientX, y: touch.clientY };
+    };
+
+    const handleTouchEnd = (event: React.TouchEvent<HTMLDivElement>) => {
+        const start = touchStartRef.current;
+        const touch = event.changedTouches[0];
+        touchStartRef.current = null;
+
+        if (!start || !touch || slideImages.length < 2) return;
+
+        const deltaX = touch.clientX - start.x;
+        const deltaY = touch.clientY - start.y;
+        if (Math.abs(deltaX) < 40 || Math.abs(deltaX) <= Math.abs(deltaY)) return;
+
+        event.stopPropagation();
+        suppressCardClickUntil.current = Date.now() + 500;
+        setActiveImageIndex((current) => (current + (deltaX < 0 ? 1 : -1) + slideImages.length) % slideImages.length);
+    };
+
+    const handleTouchCancel = () => {
+        touchStartRef.current = null;
+    };
+
     const isTop = motor.top === '1' || motor.top === true;
     const hasDiscount = Boolean(motor.price > 0 && motor.discount_price && motor.discount_price > motor.price);
     const categoryName = motor.category?.name || 'Motorkerékpár';
@@ -203,6 +232,13 @@ export function CatalogMotorCard({ motor, onQuickView, layout = 'grid', priority
     const motorUrl = `/motorok/${motor.id}`;
 
     const handleCardClick = (event: React.MouseEvent<HTMLElement>) => {
+        if (Date.now() < suppressCardClickUntil.current) {
+            event.preventDefault();
+            event.stopPropagation();
+            suppressCardClickUntil.current = 0;
+            return;
+        }
+
         const target = event.target as HTMLElement;
         if (target.closest('button, a, input, select, textarea')) return;
         router.visit(motorUrl);
@@ -235,7 +271,12 @@ export function CatalogMotorCard({ motor, onQuickView, layout = 'grid', priority
                     className="group relative flex cursor-pointer flex-col sm:flex-row overflow-hidden rounded-2xl border border-border/70 bg-card/90 dark:bg-card/75 backdrop-blur-md shadow-sm transition-all duration-300 hover:border-teal/50 hover:shadow-xl hover:shadow-teal/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal"
                 >
                     {/* Left: Image Carousel Slider */}
-                    <div className="group/slider relative w-full sm:w-72 md:w-80 h-56 sm:h-auto min-h-[220px] shrink-0 overflow-hidden bg-muted/40 select-none">
+                    <div
+                        className="group/slider relative w-full sm:w-72 md:w-80 h-56 sm:h-auto min-h-[220px] shrink-0 overflow-hidden bg-muted/40 select-none touch-pan-y"
+                        onTouchStart={handleTouchStart}
+                        onTouchEnd={handleTouchEnd}
+                        onTouchCancel={handleTouchCancel}
+                    >
                         {/* Skeleton placeholder while first image is loading */}
                         {!isImageLoaded && (
                             <Skeleton className="absolute inset-0 z-10 h-full w-full rounded-none bg-muted/60" />
@@ -449,7 +490,12 @@ export function CatalogMotorCard({ motor, onQuickView, layout = 'grid', priority
                 className="group relative flex cursor-pointer flex-col justify-between overflow-hidden rounded-2xl border border-border/70 bg-card/90 dark:bg-card/75 backdrop-blur-md shadow-sm transition-all duration-300 hover:border-teal/50 hover:shadow-xl hover:shadow-teal/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal"
             >
                 {/* Top: Image Carousel Slider matching Ajánlott motorok */}
-                <div className="group/slider relative w-full h-52 sm:h-56 overflow-hidden bg-muted/40 select-none">
+                <div
+                    className="group/slider relative w-full h-52 sm:h-56 overflow-hidden bg-muted/40 select-none touch-pan-y"
+                    onTouchStart={handleTouchStart}
+                    onTouchEnd={handleTouchEnd}
+                    onTouchCancel={handleTouchCancel}
+                >
                     {/* Skeleton placeholder while first image is loading */}
                     {!isImageLoaded && (
                         <Skeleton className="absolute inset-0 z-10 h-full w-full rounded-none bg-muted/60" />

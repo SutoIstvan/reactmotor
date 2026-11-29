@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useTransition } from 'react';
+import React, { useState, useEffect, useMemo, useTransition, useRef } from 'react';
 import { Head, router, Link } from '@inertiajs/react';
 import {
     Bike,
@@ -167,6 +167,16 @@ export default function Motorok({
 
     // Per page: 24, 48, or 'all', synced with URL filters
     const [perPage, setPerPage] = useState(filters.per_page || '24');
+
+    const motorListRef = useRef<HTMLDivElement>(null);
+    const previousPageRef = useRef(motors.current_page);
+
+    useEffect(() => {
+        if (previousPageRef.current === motors.current_page) return;
+
+        previousPageRef.current = motors.current_page;
+        motorListRef.current?.scrollIntoView({ behavior: 'instant', block: 'start' });
+    }, [motors.current_page]);
 
     // View mode: 'grid' or 'list' (instant UI toggle stored in localStorage)
     const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
@@ -1089,11 +1099,13 @@ export default function Motorok({
                             ) : (
                                 <div
                                     className={cn(
+                                        'scroll-mt-24',
                                         viewMode === 'grid'
                                             ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6'
                                             : 'flex flex-col gap-4',
                                         isPageLoading && 'opacity-60 pointer-events-none transition-opacity duration-200'
                                     )}
+                                    ref={motorListRef}
                                 >
                                     {motors.data.map((motor, index) => (
                                         <CatalogMotorCard
