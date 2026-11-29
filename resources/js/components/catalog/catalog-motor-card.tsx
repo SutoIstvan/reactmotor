@@ -196,7 +196,7 @@ export function CatalogMotorCard({ motor, onQuickView, layout = 'grid', priority
     };
 
     const isTop = motor.top === '1' || motor.top === true;
-    const hasDiscount = Boolean(motor.discount_price && motor.discount_price > 0 && motor.discount_price < motor.price);
+    const hasDiscount = Boolean(motor.price > 0 && motor.discount_price && motor.discount_price > motor.price);
     const categoryName = motor.category?.name || 'Motorkerékpár';
     const brandName = motor.brand?.name || '';
     const formattedMileage = (motor.km || 0).toLocaleString('hu-HU');
@@ -403,10 +403,10 @@ export function CatalogMotorCard({ motor, onQuickView, layout = 'grid', priority
                                             {/* <span className="text-xs text-muted-foreground line-through">Eredeti ár:</span> */}
 
                                             <span className="text-xs text-muted-foreground line-through">
-                                                Eredeti ár: {formatHuf(motor.price)}
+                                                Eredeti ár: {formatHuf(motor.discount_price)}
                                             </span>
                                             <span className="text-xl sm:text-2xl font-extrabold tracking-tight text-teal">
-                                                {formatHuf(motor.discount_price)}
+                                                {formatHuf(motor.price)}
                                             </span>
                                         </>
                                     ) : (
@@ -618,10 +618,10 @@ export function CatalogMotorCard({ motor, onQuickView, layout = 'grid', priority
 
                                             <div className="flex items-baseline gap-2 text-right">
                                                 <span className="text-[11px] text-muted-foreground line-through">
-                                                    {formatHuf(motor.price)}
+                                                    {formatHuf(motor.discount_price)}
                                                 </span>
                                                 <span className="text-base sm:text-lg font-extrabold tracking-tight text-teal">
-                                                    {formatHuf(motor.discount_price)}
+                                                    {formatHuf(motor.price)}
                                                 </span>
                                             </div>
                                         </div>
