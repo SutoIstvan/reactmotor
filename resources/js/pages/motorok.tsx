@@ -410,7 +410,7 @@ export default function Motorok({
                             </div> */}
 
                             {/* Mobile Filter Toggle Button */}
-                            <div className="flex items-center gap-3 lg:hidden">
+                            <div className="flex items-center gap-3 lg:hidden mb-4">
                                 <Button
                                     variant="outline"
                                     onClick={() => setIsMobileFilterOpen(true)}
@@ -863,7 +863,7 @@ export default function Motorok({
                         <div className="lg:col-span-3 space-y-6">
                             {/* Top Controls Bar: Count, Active Filter Pills, Sort */}
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl border border-border/60 bg-card/60 backdrop-blur-xs p-4 shadow-xs">
-                                <div>
+                                <div className="hidden sm:block">
                                     <span className="text-sm font-medium text-foreground">
                                         Összesen <span className="font-bold text-teal">{motors.total}</span> motorkerékpár
                                     </span>
@@ -872,7 +872,7 @@ export default function Motorok({
                                 {/* Controls: Sort + Per Page */}
                                 <div className="flex flex-wrap items-center gap-3">
                                     {/* Sort Dropdown */}
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex w-full flex-col items-start gap-1 sm:w-auto sm:flex-row sm:items-center sm:gap-2">
                                         <span className="text-xs text-muted-foreground whitespace-nowrap">Rendezés:</span>
                                         <Select
                                             value={sort}
@@ -884,7 +884,7 @@ export default function Motorok({
                                                 applyFilters({ sort: val });
                                             }}
                                         >
-                                            <SelectTrigger className="h-8 text-xs w-44 sm:w-48 bg-background">
+                                            <SelectTrigger className="h-8 w-full text-xs bg-background sm:w-48">
                                                 <SelectValue placeholder="Rendezés..." />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -899,7 +899,7 @@ export default function Motorok({
                                     </div>
 
                                     {/* Per Page Dropdown */}
-                                    <div className="flex items-center gap-2">
+                                    <div className="flex w-full flex-col items-start gap-1 sm:w-auto sm:flex-row sm:items-center sm:gap-2">
                                         <span className="text-xs text-muted-foreground whitespace-nowrap">Megjelenítés:</span>
                                         <Select
                                             value={perPage}
@@ -911,7 +911,7 @@ export default function Motorok({
                                                 applyFilters({ per_page: val });
                                             }}
                                         >
-                                            <SelectTrigger className="h-8 text-xs w-28 bg-background">
+                                            <SelectTrigger className="h-8 w-full text-xs bg-background sm:w-28">
                                                 <SelectValue placeholder="24 / oldal" />
                                             </SelectTrigger>
                                             <SelectContent>
@@ -923,7 +923,7 @@ export default function Motorok({
                                     </div>
 
                                     {/* View Mode Toggle: Grid or List */}
-                                    <div className="flex items-center rounded-lg border border-border/70 bg-background/80 p-0.5 shadow-2xs">
+                                    <div className="hidden items-center rounded-lg border border-border/70 bg-background/80 p-0.5 shadow-2xs sm:flex">
                                         <button
                                             type="button"
                                             onClick={() => {
@@ -1161,14 +1161,14 @@ export default function Motorok({
                             <SlidersHorizontal className="h-5 w-5 text-teal" />
                             Szűrők
                         </DialogTitle>
-                        <DialogDescription>
+                        {/* <DialogDescription>
                             Finomítsa a keresést márka, kategória és ár alapján.
-                        </DialogDescription>
+                        </DialogDescription> */}
                     </DialogHeader>
 
                     <div className="space-y-5 pt-3">
                         {/* Search input */}
-                        <div>
+                        {/* <div>
                             <Label className="text-xs font-semibold uppercase text-muted-foreground">Keresés</Label>
                             <Input
                                 placeholder="Modell megnevezése..."
@@ -1176,13 +1176,13 @@ export default function Motorok({
                                 onChange={(e) => setSearch(e.target.value)}
                                 className="mt-1"
                             />
-                        </div>
+                        </div> */}
 
                         {/* Brand Select */}
                         <div>
                             <Label className="text-xs font-semibold uppercase text-muted-foreground">Márka</Label>
                             <Select value={brandId} onValueChange={setBrandId}>
-                                <SelectTrigger className="mt-1">
+                                <SelectTrigger className="mt-1 w-full">
                                     <SelectValue placeholder="Összes márka" />
                                 </SelectTrigger>
                                 <SelectContent className="max-h-56">
@@ -1200,7 +1200,7 @@ export default function Motorok({
                         <div>
                             <Label className="text-xs font-semibold uppercase text-muted-foreground">Kategória</Label>
                             <Select value={categoryId} onValueChange={setCategoryId}>
-                                <SelectTrigger className="mt-1">
+                                <SelectTrigger className="mt-1 w-full">
                                     <SelectValue placeholder="Összes kategória" />
                                 </SelectTrigger>
                                 <SelectContent className="max-h-56">

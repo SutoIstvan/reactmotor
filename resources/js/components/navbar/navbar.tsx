@@ -86,7 +86,7 @@ export function Navbar() {
                                     className="bg-neutral-700 text-white hover:bg-neutral-800"
                                 >
                                     <Link href="/berles">
-                                        Motorok bérlés
+                                        Motorbérlés
                                     </Link>
                                 </Button>
 
@@ -152,7 +152,7 @@ export function Navbar() {
                                     className="bg-neutral-700 text-white w-full justify-center hover:bg-neutral-800"
                                 >
                                     <Link href="/berles">
-                                        Оренда мотоцыклов
+                                        Motorbérlés
                                     </Link>
                                 </Button>
                             </div>
